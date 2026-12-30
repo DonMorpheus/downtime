@@ -17,8 +17,11 @@ downdate stage   (--preset kernel|kernel-suite|afd|hv|credguard|sk | --file DST 
                  [--coherent|--no-coherent] [--force] [--dry-run] [--backup-dir DIR]
                  [--no-ti-start] [--reboot] [--reboot-timeout SEC] --confirm
 downdate rollback [--backup-dir DIR] [--reboot] [--reboot-timeout SEC] --confirm
-downdate collect [--preset lpe-drivers|core|kernel|afd|clfs | --file NAME_OR_PATH... | --find PATTERN] [--all] [--outdir DIR] [--no-download]
-                 (bare --file names auto-resolved; --all pulls all WinSxS/DriverStore versions; SHA-256 verified download)
+downdate collect (--preset NAME [--preset ...] | --file SPEC... | --find PAT) [--all] [--list] [--batch-size N]
+                 [--include S] [--exclude S] [--only-ext .sys,.dll] [--max-size MB] [--lib DIR] [--skip-existing]
+                 [--outdir DIR] [--no-download] [--keep-staging] [--threaded]
+                 (presets incl. top100 = 100 curated files & top100-* slices + byovd; --list plan-only 0 writes;
+                  serialized batches; per-batch staging cleanup; SHA-256 verified loot + MANIFEST.sha256 lib)
 downdate spoof   (--build NUM --ubr NUM | --restore) [--dry-run] --confirm
 downdate lockdown [--soft] [--stop-services] [--dry-run] --confirm
 downdate unlock  [--light] [--clear-pending] [--dry-run] --confirm
