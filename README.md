@@ -217,6 +217,27 @@ Load `bof/downdate.py` in Maelstrom:
   ```
 - **Explicit older source for unpatch:** if `WinSxS` on the target only holds the current revision (`stage --src auto` will refuse when `src == dst`), copy an older same-branch driver/DLL to the target (e.g. `C:\ProgramData\downdate\src\clfs_old.sys`) and pass `--src C:\ProgramData\downdate\src\clfs_old.sys`. Verify its SHA-256 before staging and always take a VM snapshot first.
 
+### Persistence backed by the WMI CIM repository (`downdate persist --method mof`)
+
+Built into `bof/downdate.py` (requires `mofstore.x64.o`, shipped prebuilt in `bof/ObjectFiles/mofstore.x64.o` — see also [mofstore-bof](https://github.com/DonMorpheus/mofstore-bof)). Inspired by the DEF CON 34 MOF / WMI research space (*"A Provider for the MOFia"* — Steven Flores, SpecterOps) combined with our own `mofstore` BOF.
+
+The payload binary is stored **base64-encoded inside the WMI CIM repository (`OBJECTS.DATA`)** under a custom CIM class instance — **not sitting on disk as an EXE at rest** (temporary `.mof` compiled via `mofcomp` and deleted in <1s, without `#PRAGMA AUTORECOVER`). A **permanent WMI event subscription** (`__EventFilter` + `CommandLineEventConsumer` + `__FilterToConsumerBinding` in `root\subscription`) re-extracts and launches the payload whenever its process is not running. A named mutex prevents duplicate process spawns on overlapping timer events.
+
+```
+# Install (via Maelstrom session):
+downdate persist --method mof --file ./payload.exe --name WinModHost --interval 60
+# Check status (pure C COM, no PowerShell on C2 command line):
+downdate persist --method mof status --name WinModHost
+# Remove cleanly (C COM DeleteInstance of filter/consumer/binding + CIM blob/class + native rm of dropped EXE):
+downdate persist --method mof clean --name WinModHost --clean-cls --remove-drop --drop-path 'C:\ProgramData\WinModHost.exe'
+# Dry run (shows exact plan without writing anything):
+downdate persist --method mof --file ./payload.exe --name WinModHost --dry-run
+```
+
+**Live verified on Windows Server 2025 (build 26100.32230, SYSTEM C2 session, Windows Defender active):** payload resided in `OBJECTS.DATA` (`ON_DISK_IMMEDIATELY=False`), triggered and ran as SYSTEM; after killing the process **and deleting the EXE from disk**, the file regenerated from `OBJECTS.DATA` with identical SHA-256 and relaunched within 35s. After clean: `filter=0 consumer=0 binding=0 class_exists=False temp_mofs=0`, 0 Defender threat detections. Honest limitation: the consumer's `CommandLineTemplate` runs PowerShell to decode CIM `Data` and start the process (visible in WMI subscription properties); management/status/clean run in C COM via BOF.
+
+---
+
 ### Native MSI payloads in Maelstrom (no separate packer script)
 MSI payload wrapping is built directly into **Maelstrom teamserver** (`wrap.BuildMsi`), exposed through MOP and the GUI — Downtime does not ship a separate `build_msi.py` script:
 ```bash
