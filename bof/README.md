@@ -17,7 +17,8 @@ downdate stage   (--preset kernel|kernel-suite|afd|hv|credguard|sk | --file DST 
                  [--coherent|--no-coherent] [--force] [--dry-run] [--backup-dir DIR]
                  [--no-ti-start] [--reboot] [--reboot-timeout SEC] --confirm
 downdate rollback [--backup-dir DIR] [--reboot] [--reboot-timeout SEC] --confirm
-downdate collect [--preset lpe-drivers|core|kernel|afd|clfs | --file PATH...] [--outdir DIR] [--no-download]
+downdate collect [--preset lpe-drivers|core|kernel|afd|clfs | --file NAME_OR_PATH... | --find PATTERN] [--all] [--outdir DIR] [--no-download]
+                 (bare --file names auto-resolved; --all pulls all WinSxS/DriverStore versions; SHA-256 verified download)
 downdate spoof   (--build NUM --ubr NUM | --restore) [--dry-run] --confirm
 downdate lockdown [--soft] [--stop-services] [--dry-run] --confirm
 downdate unlock  [--light] [--clear-pending] [--dry-run] --confirm
